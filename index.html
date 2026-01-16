@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shannon Entropy & Information Theory</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        section {
+            margin-bottom: 50px;
+        }
+
+        h2 {
+            color: #2a5298;
+            font-size: 2em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin: 25px 0 15px 0;
+        }
+
+        .concept-box {
+            background: #f8f9fa;
+            border-left: 5px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .formula-box {
+            background: #fff;
+            border: 2px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .formula {
+            font-family: 'Courier New', monospace;
+            font-size: 1.3em;
+            margin: 15px 0;
+            color: #1e3c72;
+        }
+
+        .spinner-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 30px 0;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .spinner {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .spinner:hover {
+            transform: scale(1.05);
+        }
+
+        .spinner-pointer {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 30px solid #333;
+            z-index: 10;
+        }
+
+        .spinner-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 50%;
+            border: 3px solid #333;
+            z-index: 5;
+        }
+
+        .controls {
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .slider-container {
+            margin: 20px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px 5px;
+        }
+
+        button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .stats-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .result-box {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #2196f3;
+        }
+
+        .highlight {
+            background: #fff59d;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        .entropy-graph {
+            width: 100%;
+            height: 300px;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .calculation-step {
+            background: #fff9c4;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid #fbc02d;
+            font-family: 'Courier New', monospace;
+        }
+
+        .interactive-section {
+            background: #e8f5e9;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 30px 0;
+        }
+
+        canvas {
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            display: block;
+            margin: 20px auto;
+        }
+
+        .info-units {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .unit-card {
+            background: white;
+            border: 2px solid #667eea;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .unit-name {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        .unit-prob {
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Shannon Entropy & Information Theory</h1>
+            <p class="subtitle">From Probability Spinners to Boltzmann's Statistical Mechanics</p>
+        </header>
+
+        <div class="content">
+            <!-- Introduction: Connection to Boltzmann -->
+            <section>
+                <h2>🔬 The Deep Connection: Shannon Meets Boltzmann</h2>
+                
+                <div class="concept-box">
+                    <h3>Two Giants, One Idea</h3>
+                    <p>In the 1870s, <strong>Ludwig Boltzmann</strong> revolutionized physics by connecting the microscopic world of atoms to macroscopic thermodynamics. His famous formula relates entropy to the number of microstates:</p>
+                    <div class="formula-box">
+                        <div class="formula">S = k<sub>B</sub> ln(Ω)</div>
+                        <p style="margin-top: 10px;">where Ω is the number of microstates and k<sub>B</sub> is Boltzmann's constant</p>
+                    </div>
+                    
+                    <p style="margin-top: 20px;">Nearly 80 years later, <strong>Claude Shannon</strong> was working on information theory for telecommunications. He derived a remarkably similar formula for measuring uncertainty:</p>
+                    <div class="formula-box">
+                        <div class="formula">H = -Σ p<sub>i</sub> log<sub>2</sub>(p<sub>i</sub>)</div>
+                        <p style="margin-top: 10px;">where p<sub>i</sub> are the probabilities of different outcomes</p>
+                    </div>
+                </div>
+
+                <div class="concept-box" style="background: #fff3e0; border-left-color: #ff9800;">
+                    <h3>Why Are They the Same?</h3>
+                    <p>Both formulas measure the same fundamental concept: <span class="highlight">uncertainty</span> or <span class="highlight">disorder</span>.</p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li><strong>Boltzmann's entropy:</strong> How many ways can we arrange atoms/particles?</li>
+                        <li><strong>Shannon's entropy:</strong> How uncertain are we about the outcome?</li>
+                        <li><strong>Key insight:</strong> More possible arrangements = More uncertainty = Higher entropy!</li>
+                    </ul>
+                    <p style="margin-top: 15px; font-style: italic;">Today, we'll explore Shannon entropy through probability spinners, then see how it connects back to Boltzmann's physics.</p>
+                </div>
+            </section>
+
+            <!-- Basic Information Theory -->
+            <section>
+                <h2>📚 Information = Surprise</h2>
+                
+                <div class="concept-box">
+                    <h3>The Fundamental Insight</h3>
+                    <p>When you learn that something with probability <strong>p</strong> has happened, the information you gain is:</p>
+                    <div class="formula-box">
+                        <div class="formula">Information = -log<sub>2</sub>(p) bits</div>
+                    </div>
+                    <p style="margin-top: 15px;">Why negative log? Because:</p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li><strong>Rare events</strong> (small p) give lots of information (large -log p)</li>
+                        <li><strong>Common events</strong> (large p) give little information (small -log p)</li>
+                        <li><strong>Certain events</strong> (p = 1) give zero information (-log 1 = 0)</li>
+                    </ul>
+                </div>
+
+                <div class="info-units">
+                    <div class="unit-card">
+                        <div class="unit-name">bit</div>
+                        <div class="unit-prob">p = 1/2</div>
+                        <div style="font-size: 0.8em; margin-top: 5px;">-log₂(1/2) = 1</div>
+                    </div>
+                    <div class="unit-card">
+                        <div class="unit-name">trit</div>
+                        <div class="unit-prob">p = 1/3</div>
+                        <div style="font-size: 0.8em; margin-top: 5px;">-log₂(1/3) ≈ 1.585</div>
+                    </div>
+                    <div class="unit-card">
+                        <div class="unit-name">crumb</div>
+                        <div class="unit-prob">p = 1/4</div>
+                        <div style="font-size: 0.8em; margin-top: 5px;">-log₂(1/4) = 2</div>
+                    </div>
+                    <div class="unit-card">
+                        <div class="unit-name">nit</div>
+                        <div class="unit-prob">p = 1/9</div>
+                        <div style="font-size: 0.8em; margin-top: 5px;">-log₂(1/9) ≈ 3.17</div>
+                    </div>
+                    <div class="unit-card">
+                        <div class="unit-name">nibble</div>
+                        <div class="unit-prob">p = 1/16</div>
+                        <div style="font-size: 0.8em; margin-top: 5px;">-log₂(1/16) = 4</div>
+                    </div>
+                    <div class="unit-card">
+                        <div class="unit-name">byte</div>
+                        <div class="unit-prob">p = 1/256</div>
+                        <div style="font-size: 0.8em; margin-top: 5px;">-log₂(1/256) = 8</div>
+                    </div>
+                </div>
+
+                <div class="concept-box" style="background: #e8f5e9; border-left-color: #4caf50;">
+                    <p><strong>Fun fact:</strong> Only "nibble" (1/16) is fake! The others are real units used in information theory, though "hartley" is sometimes used instead of "nit".</p>
+                </div>
+            </section>
+
+            <!-- Interactive Spinner Section -->
+            <section>
+                <h2>🎯 Interactive: Probability Spinners</h2>
+                
+                <div class="interactive-section">
+                    <h3>Explore Shannon Entropy</h3>
+                    <p>Adjust the probability slider to change how the spinner is divided between two outcomes (Blue and Orange). Watch how the Shannon entropy changes!</p>
+                    
+                    <div class="spinner-container">
+                        <div class="spinner-pointer"></div>
+                        <canvas id="spinner" width="300" height="300"></canvas>
+                        <div class="spinner-center"></div>
+                    </div>
+
+                    <div class="slider-container">
+                        <label for="probSlider"><strong>Probability of Blue Outcome:</strong> <span id="probValue">0.50</span></label>
+                        <input type="range" id="probSlider" min="0" max="100" value="50" oninput="updateSpinner()">
+                        <p style="text-align: center; color: #666; margin-top: 10px;">
+                            Blue: <span id="blueProb">50%</span> | Orange: <span id="orangeProb">50%</span>
+                        </p>
+                    </div>
+
+                    <div class="stats-display">
+                        <div class="stat-card">
+                            <div class="stat-label">Shannon Entropy</div>
+                            <div class="stat-value" id="entropyValue">1.000</div>
+                            <div class="stat-label">bits</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Blue Information</div>
+                            <div class="stat-value" id="blueInfo">1.000</div>
+                            <div class="stat-label">bits if observed</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Orange Information</div>
+                            <div class="stat-value" id="orangeInfo">1.000</div>
+                            <div class="stat-label">bits if observed</div>
+                        </div>
+                    </div>
+
+                    <div class="controls">
+                        <button onclick="spinSpinner()">🎲 Spin It!</button>
+                        <button onclick="resetSpinner()">🔄 Reset to Fair (50/50)</button>
+                    </div>
+
+                    <div id="spinResult" class="result-box" style="display:none;">
+                        <h3>Spin Result: <span id="resultOutcome"></span></h3>
+                        <div class="calculation-step">
+                            <strong>Information gained:</strong> <span id="infoGained"></span> bits<br>
+                            <strong>Calculation:</strong> -log₂(<span id="resultProb"></span>) = <span id="infoCalc"></span> bits
+                        </div>
+                    </div>
+                </div>
+
+                <div class="concept-box">
+                    <h3>📐 The Shannon Entropy Formula (2 outcomes)</h3>
+                    <div class="formula-box">
+                        <div class="formula">H = -p<sub>blue</sub> log<sub>2</sub>(p<sub>blue</sub>) - p<sub>orange</sub> log<sub>2</sub>(p<sub>orange</sub>)</div>
+                    </div>
+                    <p>This is the <strong>expected information</strong> you gain from observing the spinner. It's a weighted average:</p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>If you see blue (probability p<sub>blue</sub>), you gain -log₂(p<sub>blue</sub>) bits</li>
+                        <li>If you see orange (probability p<sub>orange</sub>), you gain -log₂(p<sub>orange</sub>) bits</li>
+                        <li>On average, you gain H bits of information per spin</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Entropy Graph Section -->
+            <section>
+                <h2>📈 The Entropy Curve: Maximum at 50/50</h2>
+                
+                <div class="concept-box">
+                    <h3>Key Discovery</h3>
+                    <p>Shannon entropy is <span class="highlight">maximized when all outcomes are equally likely</span>. For a two-outcome spinner, maximum entropy occurs at 50/50.</p>
+                </div>
+
+                <canvas id="entropyGraph" width="800" height="400"></canvas>
+
+                <div class="concept-box" style="background: #fff3e0; border-left-color: #ff9800;">
+                    <h3>Why Maximum at 50/50?</h3>
+                    <p>Think about extreme cases:</p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li><strong>100% Blue (0% Orange):</strong> H = 0 bits - No uncertainty! You know what will happen.</li>
+                        <li><strong>99% Blue (1% Orange):</strong> H ≈ 0.08 bits - Very little uncertainty</li>
+                        <li><strong>50% Blue (50% Orange):</strong> H = 1 bit - Maximum uncertainty!</li>
+                        <li><strong>75% Blue (25% Orange):</strong> H ≈ 0.81 bits - Some uncertainty, but less than 50/50</li>
+                    </ul>
+                    <p style="margin-top: 15px; font-style: italic;">Maximum uncertainty = Maximum information gained on average = Maximum entropy!</p>
+                </div>
+
+                <h3>Calculate Shannon Entropy: Examples</h3>
+                
+                <div class="calculation-step">
+                    <strong>Example 1: Fair Spinner (50% Blue, 50% Orange)</strong><br><br>
+                    H = -(0.5) × log₂(0.5) - (0.5) × log₂(0.5)<br>
+                    H = -(0.5) × (-1) - (0.5) × (-1)<br>
+                    H = 0.5 + 0.5<br>
+                    <span class="highlight">H = 1.000 bits</span>
+                </div>
+
+                <div class="calculation-step">
+                    <strong>Example 2: Biased Spinner (33% Blue, 67% Orange)</strong><br><br>
+                    H = -(1/3) × log₂(1/3) - (2/3) × log₂(2/3)<br>
+                    H = -(0.333) × (-1.585) - (0.667) × (-0.585)<br>
+                    H = 0.528 + 0.390<br>
+                    <span class="highlight">H ≈ 0.918 bits</span>
+                </div>
+
+                <div class="calculation-step">
+                    <strong>Example 3: Very Biased Spinner (25% Blue, 75% Orange)</strong><br><br>
+                    H = -(0.25) × log₂(0.25) - (0.75) × log₂(0.75)<br>
+                    H = -(0.25) × (-2) - (0.75) × (-0.415)<br>
+                    H = 0.5 + 0.311<br>
+                    <span class="highlight">H ≈ 0.811 bits</span>
+                </div>
+            </section>
+
+            <!-- Multi-outcome Spinners -->
+            <section>
+                <h2>🌈 Beyond Two Outcomes</h2>
+                
+                <div class="concept-box">
+                    <h3>General Shannon Entropy Formula</h3>
+                    <p>For any number of possible outcomes (n), Shannon entropy is:</p>
+                    <div class="formula-box">
+                        <div class="formula">H = -Σ<sub>i=1</sub><sup>n</sup> p<sub>i</sub> log<sub>2</sub>(p<sub>i</sub>)</div>
+                    </div>
+                    <p style="margin-top: 15px;">The maximum entropy occurs when all n outcomes are equally likely (p<sub>i</sub> = 1/n for all i):</p>
+                    <div class="formula-box">
+                        <div class="formula">H<sub>max</sub> = log<sub>2</sub>(n) bits</div>
+                    </div>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Number of Outcomes</th>
+                            <th>Maximum Entropy</th>
+                            <th>Example</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2 (equal)</td>
+                            <td>log₂(2) = 1 bit</td>
+                            <td>Fair coin flip</td>
+                        </tr>
+                        <tr>
+                            <td>4 (equal)</td>
+                            <td>log₂(4) = 2 bits</td>
+                            <td>Suit of a random card</td>
+                        </tr>
+                        <tr>
+                            <td>6 (equal)</td>
+                            <td>log₂(6) ≈ 2.585 bits</td>
+                            <td>Fair die roll</td>
+                        </tr>
+                        <tr>
+                            <td>13 (equal)</td>
+                            <td>log₂(13) ≈ 3.700 bits</td>
+                            <td>Rank of a random card</td>
+                        </tr>
+                        <tr>
+                            <td>52 (equal)</td>
+                            <td>log₂(52) ≈ 5.700 bits</td>
+                            <td>Specific card from full deck</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Connection Back to Boltzmann -->
+            <section>
+                <h2>🔗 Closing the Circle: Back to Boltzmann</h2>
+                
+                <div class="concept-box">
+                    <h3>The Unified View of Entropy</h3>
+                    <p>Now we can see the deep connection:</p>
+                    
+                    <table style="margin: 20px 0;">
+                        <thead>
+                            <tr>
+                                <th>Aspect</th>
+                                <th>Boltzmann (Physics)</th>
+                                <th>Shannon (Information)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>What it measures</strong></td>
+                                <td>Number of microscopic arrangements</td>
+                                <td>Uncertainty about outcomes</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Formula</strong></td>
+                                <td>S = k<sub>B</sub> ln(Ω)</td>
+                                <td>H = -Σ p<sub>i</sub> log(p<sub>i</sub>)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Maximum when</strong></td>
+                                <td>Maximum number of microstates</td>
+                                <td>All outcomes equally probable</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Physical meaning</strong></td>
+                                <td>Disorder, randomness</td>
+                                <td>Information, uncertainty</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Example</strong></td>
+                                <td>Gas spreading uniformly in box</td>
+                                <td>Fair coin has max entropy</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="concept-box" style="background: #e8f5e9; border-left-color: #4caf50;">
+                    <h3>🎯 The Key Insight</h3>
+                    <p><strong>If all microstates are equally likely</strong> (as they are in thermodynamic equilibrium), then:</p>
+                    <div class="formula-box">
+                        <div class="formula">
+                            Shannon Entropy = (k<sub>B</sub> ln 2) × Boltzmann Entropy
+                        </div>
+                    </div>
+                    <p style="margin-top: 15px;">The factor k<sub>B</sub> ln(2) ≈ 0.956 × 10<sup>-23</sup> J/K just converts units!</p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li><strong>Shannon uses bits:</strong> base-2 logarithm</li>
+                        <li><strong>Boltzmann uses nats:</strong> natural logarithm (base e)</li>
+                        <li><strong>Both measure the same thing:</strong> disorder, uncertainty, number of possibilities</li>
+                    </ul>
+                </div>
+
+                <div class="concept-box" style="background: #fff3e0; border-left-color: #ff9800;">
+                    <h3>Real-World Connections</h3>
+                    <ul style="margin-left: 20px;">
+                        <li><strong>Data compression:</strong> Shannon entropy tells you the minimum bits needed to encode data</li>
+                        <li><strong>Thermodynamics:</strong> Systems naturally evolve toward maximum entropy (2nd law)</li>
+                        <li><strong>Black holes:</strong> Bekenstein-Hawking entropy connects information to gravity</li>
+                        <li><strong>Poker hands:</strong> Rarer hands (fewer microstates) have lower entropy!</li>
+                        <li><strong>Machine learning:</strong> Decision trees split on attributes with highest information gain</li>
+                    </ul>
+                </div>
+
+                <div class="result-box">
+                    <h3>🌟 The Beautiful Unity</h3>
+                    <p><strong>Shannon didn't just reinvent Boltzmann's work</strong> - he revealed that entropy is a universal concept that applies to:</p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>Physics (arrangement of particles)</li>
+                        <li>Information (uncertainty about messages)</li>
+                        <li>Probability (randomness of outcomes)</li>
+                        <li>Complexity (disorder in systems)</li>
+                    </ul>
+                    <p style="margin-top: 15px; font-style: italic;">"Entropy" is the mathematical measure of how many distinguishable ways a system can be arranged - whether that system is made of atoms, bits, or probability distributions!</p>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('spinner');
+        const ctx = canvas.getContext('2d');
+        let currentAngle = 0;
+        let isSpinning = false;
+
+        function drawSpinner(blueProb) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = 150;
+            
+            // Calculate angles
+            const blueAngle = blueProb * 2 * Math.PI;
+            
+            // Draw blue section
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.arc(centerX, centerY, radius, -Math.PI / 2, -Math.PI / 2 + blueAngle);
+            ctx.closePath();
+            ctx.fillStyle = '#2196f3';
+            ctx.fill();
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            
+            // Draw orange section
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.arc(centerX, centerY, radius, -Math.PI / 2 + blueAngle, -Math.PI / 2 + 2 * Math.PI);
+            ctx.closePath();
+            ctx.fillStyle = '#ff9800';
+            ctx.fill();
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            
+            // Draw labels
+            if (blueProb > 0.15) {
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                const blueAngleCenter = -Math.PI / 2 + blueAngle / 2;
+                const labelRadius = radius * 0.6;
+                ctx.fillText('BLUE', 
+                    centerX + Math.cos(blueAngleCenter) * labelRadius,
+                    centerY + Math.sin(blueAngleCenter) * labelRadius
+                );
+            }
+            
+            if (blueProb < 0.85) {
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                const orangeAngleCenter = -Math.PI / 2 + blueAngle + (2 * Math.PI - blueAngle) / 2;
+                const labelRadius = radius * 0.6;
+                ctx.fillText('ORANGE',
+                    centerX + Math.cos(orangeAngleCenter) * labelRadius,
+                    centerY + Math.sin(orangeAngleCenter) * labelRadius
+                );
+            }
+        }
+
+        function calculateEntropy(p) {
+            if (p === 0 || p === 1) return 0;
+            const q = 1 - p;
+            return -(p * Math.log2(p) + q * Math.log2(q));
+        }
+
+        function updateSpinner() {
+            const slider = document.getElementById('probSlider');
+            const blueProb = slider.value / 100;
+            const orangeProb = 1 - blueProb;
+            
+            document.getElementById('probValue').textContent = blueProb.toFixed(2);
+            document.getElementById('blueProb').textContent = (blueProb * 100).toFixed(0) + '%';
+            document.getElementById('orangeProb').textContent = (orangeProb * 100).toFixed(0) + '%';
+            
+            const entropy = calculateEntropy(blueProb);
+            document.getElementById('entropyValue').textContent = entropy.toFixed(3);
+            
+            const blueInfo = blueProb > 0 ? -Math.log2(blueProb) : 0;
+            const orangeInfo = orangeProb > 0 ? -Math.log2(orangeProb) : 0;
+            document.getElementById('blueInfo').textContent = blueInfo.toFixed(3);
+            document.getElementById('orangeInfo').textContent = orangeInfo.toFixed(3);
+            
+            drawSpinner(blueProb);
+        }
+
+        function spinSpinner() {
+            const slider = document.getElementById('probSlider');
+            const blueProb = slider.value / 100;
+            
+            // Simulate spin
+            const random = Math.random();
+            const outcome = random < blueProb ? 'BLUE' : 'ORANGE';
+            const outcomeProb = outcome === 'BLUE' ? blueProb : (1 - blueProb);
+            const infoGained = -Math.log2(outcomeProb);
+            
+            // Show result
+            const resultBox = document.getElementById('spinResult');
+            resultBox.style.display = 'block';
+            document.getElementById('resultOutcome').textContent = outcome;
+            document.getElementById('resultOutcome').style.color = outcome === 'BLUE' ? '#2196f3' : '#ff9800';
+            document.getElementById('infoGained').textContent = infoGained.toFixed(3);
+            document.getElementById('resultProb').textContent = outcomeProb.toFixed(3);
+            document.getElementById('infoCalc').textContent = infoGained.toFixed(3);
+            
+            // Scroll to result
+            resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function resetSpinner() {
+            document.getElementById('probSlider').value = 50;
+            updateSpinner();
+            document.getElementById('spinResult').style.display = 'none';
+        }
+
+        // Draw entropy graph
+        function drawEntropyGraph() {
+            const canvas = document.getElementById('entropyGraph');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            const padding = 60;
+            
+            // Clear canvas
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, width, height);
+            
+            // Draw axes
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(padding, height - padding);
+            ctx.lineTo(width - padding, height - padding);
+            ctx.moveTo(padding, height - padding);
+            ctx.lineTo(padding, padding);
+            ctx.stroke();
+            
+            // Labels
+            ctx.fillStyle = '#333';
+            ctx.font = '14px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Probability of Blue Outcome', width / 2, height - 20);
+            
+            ctx.save();
+            ctx.translate(20, height / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText('Shannon Entropy (bits)', 0, 0);
+            ctx.restore();
+            
+            // Draw curve
+            ctx.strokeStyle = '#667eea';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            
+            const graphWidth = width - 2 * padding;
+            const graphHeight = height - 2 * padding;
+            
+            for (let i = 0; i <= 100; i++) {
+                const p = i / 100;
+                const entropy = calculateEntropy(p);
+                const x = padding + (p * graphWidth);
+                const y = height - padding - (entropy * graphHeight);
+                
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+            ctx.stroke();
+            
+            // Mark maximum
+            const maxX = padding + 0.5 * graphWidth;
+            const maxY = height - padding - graphHeight;
+            
+            ctx.fillStyle = '#ff9800';
+            ctx.beginPath();
+            ctx.arc(maxX, maxY, 8, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            ctx.fillStyle = '#ff9800';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Maximum: 1 bit at p=0.5', maxX, maxY - 20);
+            
+            // Axis labels
+            ctx.fillStyle = '#666';
+            ctx.font = '12px Arial';
+            ctx.textAlign = 'center';
+            for (let i = 0; i <= 10; i++) {
+                const x = padding + (i / 10) * graphWidth;
+                ctx.fillText((i / 10).toFixed(1), x, height - padding + 20);
+            }
+            
+            ctx.textAlign = 'right';
+            for (let i = 0; i <= 10; i++) {
+                const y = height - padding - (i / 10) * graphHeight;
+                ctx.fillText((i / 10).toFixed(1), padding - 10, y + 5);
+            }
+        }
+
+        // Initialize
+        updateSpinner();
+        drawEntropyGraph();
+    </script>
+</body>
+</html>
